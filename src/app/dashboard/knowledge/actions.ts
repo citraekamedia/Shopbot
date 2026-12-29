@@ -19,7 +19,12 @@ export async function addProduct(input: {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Unauthorized" };
 
-  const embedding = await generateEmbedding(productToText(input));
+  let embedding: number[];
+  try {
+    embedding = await generateEmbedding(productToText(input));
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Gemini embedding failed." };
+  }
 
   const { data, error } = await supabase
     .from("products")
@@ -28,7 +33,7 @@ export async function addProduct(input: {
       name: input.name,
       price: input.price,
       stock: input.stock,
-      embedding: JSON.stringify(embedding),
+      gemini_embedding: JSON.stringify(embedding),
     })
     .select()
     .single();
@@ -47,7 +52,12 @@ export async function updateProduct(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Unauthorized" };
 
-  const embedding = await generateEmbedding(productToText(input));
+  let embedding: number[];
+  try {
+    embedding = await generateEmbedding(productToText(input));
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Gemini embedding failed." };
+  }
 
   const { data, error } = await supabase
     .from("products")
@@ -55,7 +65,7 @@ export async function updateProduct(
       name: input.name,
       price: input.price,
       stock: input.stock,
-      embedding: JSON.stringify(embedding),
+      gemini_embedding: JSON.stringify(embedding),
     })
     .eq("id", id)
     .select()
@@ -75,7 +85,12 @@ export async function addFaq(input: {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Unauthorized" };
 
-  const embedding = await generateEmbedding(faqToText(input));
+  let embedding: number[];
+  try {
+    embedding = await generateEmbedding(faqToText(input));
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Gemini embedding failed." };
+  }
 
   const { data, error } = await supabase
     .from("faqs")
@@ -83,7 +98,7 @@ export async function addFaq(input: {
       user_id: user.id,
       question: input.question,
       answer: input.answer,
-      embedding: JSON.stringify(embedding),
+      gemini_embedding: JSON.stringify(embedding),
     })
     .select()
     .single();
@@ -102,14 +117,19 @@ export async function updateFaq(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Unauthorized" };
 
-  const embedding = await generateEmbedding(faqToText(input));
+  let embedding: number[];
+  try {
+    embedding = await generateEmbedding(faqToText(input));
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Gemini embedding failed." };
+  }
 
   const { data, error } = await supabase
     .from("faqs")
     .update({
       question: input.question,
       answer: input.answer,
-      embedding: JSON.stringify(embedding),
+      gemini_embedding: JSON.stringify(embedding),
     })
     .eq("id", id)
     .select()

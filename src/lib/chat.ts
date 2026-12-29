@@ -1,14 +1,6 @@
-import OpenAI from "openai";
+import { generateGeminiText } from "./gemini";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { searchKnowledge } from "./rag";
-
-function createOpenAIClient(): OpenAI {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new Error("OPENAI_API_KEY is not configured. Set it in the server environment.");
-  }
-  return new OpenAI({ apiKey });
-}
 
 type MessageHistory = { role: "user" | "assistant"; content: string }[];
 
@@ -51,20 +43,5 @@ Always be helpful and ${tone}.
 ${knowledgeContext || "No relevant information found."}
 --- END KNOWLEDGE BASE ---`;
 
-  // 5. Build messages array with history
-  const messages: OpenAI.ChatCompletionMessageParam[] = [
-    { role: "system", content: systemPrompt },
-    ...history.slice(-10), // Keep last 10 messages for context
-    { role: "user", content: userMessage },
-  ];
-
-  // 6. Generate response
-  const completion = await createOpenAIClient().chat.completions.create({
-    model: "gpt-4o-mini",
-    messages,
-    max_tokens: 500,
-    temperature: 0.7,
-  });
-
-  return completion.choices[0].message.content ?? "Sorry, I couldn't generate a response.";
+  return generateGeminiText(systemPrompt, history, userMessage);
 }

@@ -10,6 +10,7 @@ import {
   LogOut,
   ChevronsUpDown,
   CircleUser,
+  Settings,
 } from "lucide-react";
 
 import {
@@ -35,6 +36,7 @@ const navItems = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { title: "Knowledge base", href: "/dashboard/knowledge", icon: Database },
   { title: "AI persona", href: "/dashboard/persona", icon: Bot },
+  { title: "AI settings", href: "/dashboard/ai-settings", icon: Settings },
   {
     title: "Conversations",
     href: "/dashboard/conversations",

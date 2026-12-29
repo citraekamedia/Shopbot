@@ -1,6 +1,6 @@
 # AI Assistant — WhatsApp Chatbot with RAG
 
-An AI-powered WhatsApp chatbot built with Next.js, Supabase, and OpenAI. It uses Retrieval-Augmented Generation (RAG) to answer customer questions based on your product catalog and FAQ knowledge base.
+An AI-powered WhatsApp chatbot built with Next.js, Supabase, and Google Gemini. It uses Retrieval-Augmented Generation (RAG) to answer customer questions based on your product catalog and FAQ knowledge base.
 
 ## Features
 
@@ -15,17 +15,17 @@ An AI-powered WhatsApp chatbot built with Next.js, Supabase, and OpenAI. It uses
 
 - **Framework:** Next.js 16 (App Router)
 - **Database:** Supabase (PostgreSQL + pgvector)
-- **AI:** OpenAI GPT (chat completions + text-embedding-ada-002)
+- **AI:** Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) + `gemini-embedding-001`
 - **Messaging:** WhatsApp Cloud API (Meta)
 - **UI:** Tailwind CSS, shadcn/ui, Lucide icons
 - **State:** TanStack React Query
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - npm
 - A [Supabase](https://supabase.com) project (cloud or local via CLI)
-- An [OpenAI API key](https://platform.openai.com/api-keys)
+- A [Google Gemini API key](https://aistudio.google.com/apikey)
 - A [Meta Developer](https://developers.facebook.com) app with WhatsApp Cloud API access
 
 ## Getting Started
@@ -48,8 +48,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
-# OpenAI
-OPENAI_API_KEY=sk-your-openai-api-key
+# Google Gemini (server only)
+GEMINI_API_KEY=your-gemini-api-key
 
 # WhatsApp Cloud API (Meta)
 WHATSAPP_ACCESS_TOKEN=your-whatsapp-access-token
@@ -61,7 +61,7 @@ WHATSAPP_VERIFY_TOKEN=your-custom-verify-token
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL (found in Project Settings > API) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/public key (found in Project Settings > API) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key — **keep secret, never expose to client** |
-| `OPENAI_API_KEY` | OpenAI API key for chat completions and embeddings |
+| `GEMINI_API_KEY` | Server-only Gemini API key for chatbot and embeddings |
 | `WHATSAPP_ACCESS_TOKEN` | Permanent access token from Meta Developer Portal |
 | `WHATSAPP_VERIFY_TOKEN` | Any random string you choose — used to verify the webhook |
 
@@ -108,7 +108,7 @@ The migrations create the following tables:
 - **`conversations`** — WhatsApp conversation threads
 - **`messages`** — Individual messages within conversations
 
-Plus two RPC functions (`match_products`, `match_faqs`) for vector similarity search.
+Gemini RAG uses `match_products_gemini` and `match_faqs_gemini`, with separate 1536-dimensional `gemini_embedding` columns. Legacy vector columns and functions are retained for rollback.
 
 > **Note:** The `pgvector` extension must be enabled. The migrations handle this automatically.
 
@@ -157,7 +157,7 @@ src/
 ├── lib/
 │   ├── supabase/              # Supabase clients (client, server, admin, middleware)
 │   ├── chat.ts                # AI chat response generation
-│   ├── embeddings.ts          # OpenAI embedding generation
+│   ├── embeddings.ts          # Gemini embedding generation
 │   ├── rag.ts                 # RAG search (vector similarity)
 │   └── types.ts               # TypeScript types
 supabase/
@@ -175,3 +175,11 @@ Deploy to [Vercel](https://vercel.com) or any platform that supports Next.js:
 4. Deploy
 
 Make sure your WhatsApp webhook URL points to the deployed domain.
+
+### Migrating existing knowledge to Gemini
+
+1. Back up the database and use a separate test Supabase environment for Preview where possible.
+2. Apply `supabase/migrations/20261229100000_add_gemini_embeddings.sql` using the normal migration workflow.
+3. Set `GEMINI_API_KEY` in Vercel Environment Variables (server-only; never prefix with `NEXT_PUBLIC_`).
+4. Run `npm run backfill:embeddings` with the intended Supabase and Gemini environment variables. This writes only missing Gemini vectors; existing vectors and products/FAQs are retained. Re-run safely if interrupted.
+5. In the dashboard, open AI settings and test both Gemini endpoints. Then test knowledge retrieval and a WhatsApp reply before production promotion. Old vectors are not searched by the Gemini chatbot; reindex existing knowledge before switching traffic. No OpenAI API key is required by the new code.
