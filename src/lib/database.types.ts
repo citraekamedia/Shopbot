@@ -63,6 +63,7 @@ export type Database = {
           answer: string
           created_at: string
           embedding: string | null
+          gemini_embedding: string | null
           id: string
           question: string
           updated_at: string
@@ -72,6 +73,7 @@ export type Database = {
           answer: string
           created_at?: string
           embedding?: string | null
+          gemini_embedding?: string | null
           id?: string
           question: string
           updated_at?: string
@@ -81,6 +83,7 @@ export type Database = {
           answer?: string
           created_at?: string
           embedding?: string | null
+          gemini_embedding?: string | null
           id?: string
           question?: string
           updated_at?: string
@@ -154,6 +157,7 @@ export type Database = {
         Row: {
           created_at: string
           embedding: string | null
+          gemini_embedding: string | null
           id: string
           name: string
           price: number
@@ -164,6 +168,7 @@ export type Database = {
         Insert: {
           created_at?: string
           embedding?: string | null
+          gemini_embedding?: string | null
           id?: string
           name: string
           price: number
@@ -174,6 +179,7 @@ export type Database = {
         Update: {
           created_at?: string
           embedding?: string | null
+          gemini_embedding?: string | null
           id?: string
           name?: string
           price?: number
@@ -202,6 +208,33 @@ export type Database = {
         }[]
       }
       match_products: {
+        Args: {
+          filter_user_id?: string
+          match_count?: number
+          query_embedding: string
+        }
+        Returns: {
+          id: string
+          name: string
+          price: number
+          similarity: number
+          stock: number
+        }[]
+      }
+      match_faqs_gemini: {
+        Args: {
+          filter_user_id?: string
+          match_count?: number
+          query_embedding: string
+        }
+        Returns: {
+          answer: string
+          id: string
+          question: string
+          similarity: number
+        }[]
+      }
+      match_products_gemini: {
         Args: {
           filter_user_id?: string
           match_count?: number

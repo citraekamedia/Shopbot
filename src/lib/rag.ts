@@ -13,21 +13,25 @@ export async function searchKnowledge(
   query: string,
   topK = 5
 ): Promise<SearchResult[]> {
-  const embedding = await generateEmbedding(query);
+  const embedding = await generateEmbedding(query, "RETRIEVAL_QUERY");
   const embeddingStr = `[${embedding.join(",")}]`;
 
-  const [{ data: products }, { data: faqs }] = await Promise.all([
-    supabase.rpc("match_products", {
+  const [{ data: products, error: productsError }, { data: faqs, error: faqsError }] = await Promise.all([
+    supabase.rpc("match_products_gemini", {
       query_embedding: embeddingStr,
       match_count: topK,
       filter_user_id: userId,
     }),
-    supabase.rpc("match_faqs", {
+    supabase.rpc("match_faqs_gemini", {
       query_embedding: embeddingStr,
       match_count: topK,
       filter_user_id: userId,
     }),
   ]);
+
+  if (productsError || faqsError) {
+    throw new Error("Gemini knowledge search failed. Verify that the Gemini embedding migration is applied.");
+  }
 
   const results: SearchResult[] = [];
 

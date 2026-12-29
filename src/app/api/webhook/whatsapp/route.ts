@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateChatResponse } from "@/lib/chat";
 
@@ -20,7 +21,26 @@ export async function GET(request: NextRequest) {
 
 // Incoming messages (POST) — Meta sends message payloads here
 export async function POST(request: NextRequest) {
-  const payload = await request.json();
+  const appSecret = process.env.WHATSAPP_APP_SECRET?.trim();
+  if (!appSecret) {
+    return Response.json({ status: "error", detail: "Webhook authentication not configured" }, { status: 503 });
+  }
+  const signature = request.headers.get("x-hub-signature-256") ?? "";
+  if (!/^sha256=[a-f0-9]{64}$/i.test(signature)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  const rawBody = Buffer.from(await request.arrayBuffer());
+  const expected = createHmac("sha256", appSecret).update(rawBody).digest();
+  const supplied = Buffer.from(signature.slice(7), "hex");
+  if (!timingSafeEqual(expected, supplied)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  let payload;
+  try {
+    payload = JSON.parse(rawBody.toString("utf8"));
+  } catch {
+    return new Response("Invalid JSON", { status: 400 });
+  }
 
   // Extract message from Meta webhook payload
   const entry = payload.entry?.[0];
