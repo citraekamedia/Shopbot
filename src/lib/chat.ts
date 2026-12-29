@@ -2,7 +2,13 @@ import OpenAI from "openai";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { searchKnowledge } from "./rag";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+function createOpenAIClient(): OpenAI {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error("OPENAI_API_KEY is not configured. Set it in the server environment.");
+  }
+  return new OpenAI({ apiKey });
+}
 
 type MessageHistory = { role: "user" | "assistant"; content: string }[];
 
@@ -53,7 +59,7 @@ ${knowledgeContext || "No relevant information found."}
   ];
 
   // 6. Generate response
-  const completion = await openai.chat.completions.create({
+  const completion = await createOpenAIClient().chat.completions.create({
     model: "gpt-4o-mini",
     messages,
     max_tokens: 500,
