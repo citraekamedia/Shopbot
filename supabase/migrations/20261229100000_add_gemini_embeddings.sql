@@ -29,7 +29,7 @@ returns table (
 )
 language plpgsql
 set search_path = public, extensions
-as $
+as $$
 begin
   return query
     select
@@ -59,7 +59,7 @@ returns table (
 )
 language plpgsql
 set search_path = public, extensions
-as $
+as $$
 begin
   return query
     select
@@ -77,7 +77,7 @@ $$;
 
 -- Invalidate Gemini vectors if legacy app versions modify indexed text without refreshing them.
 create or replace function public.invalidate_product_gemini_embedding()
-returns trigger language plpgsql set search_path = public as $$
+returns trigger language plpgsql set search_path = public, extensions as $$
 begin
   if (new.name, new.price, new.stock) is distinct from (old.name, old.price, old.stock)
      and new.gemini_embedding is not distinct from old.gemini_embedding then
@@ -90,7 +90,7 @@ create trigger products_invalidate_gemini before update on public.products
 for each row execute function public.invalidate_product_gemini_embedding();
 
 create or replace function public.invalidate_faq_gemini_embedding()
-returns trigger language plpgsql set search_path = public as $$
+returns trigger language plpgsql set search_path = public, extensions as $$
 begin
   if (new.question, new.answer) is distinct from (old.question, old.answer)
      and new.gemini_embedding is not distinct from old.gemini_embedding then
