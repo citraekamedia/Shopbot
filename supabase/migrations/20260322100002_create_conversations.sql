@@ -16,12 +16,12 @@ create policy "Users can view own conversations"
   using (auth.uid() = user_id);
 
 create policy "Service role can insert conversations"
-  on public.conversations for insert
+  on public.conversations for insert to service_role
   with check (true);
 
 create policy "Service role can update conversations"
-  on public.conversations for update
-  using (true);
+  on public.conversations for update to service_role
+  using (true) with check (true);
 
 create index conversations_user_phone_idx
   on public.conversations (user_id, phone);
@@ -50,7 +50,7 @@ create policy "Users can view own messages"
   );
 
 create policy "Service role can insert messages"
-  on public.messages for insert
+  on public.messages for insert to service_role
   with check (true);
 
 create index messages_conversation_idx

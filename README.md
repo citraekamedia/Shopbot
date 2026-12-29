@@ -54,6 +54,7 @@ GEMINI_API_KEY=your-gemini-api-key
 # WhatsApp Cloud API (Meta)
 WHATSAPP_ACCESS_TOKEN=your-whatsapp-access-token
 WHATSAPP_VERIFY_TOKEN=your-custom-verify-token
+WHATSAPP_APP_SECRET=your-meta-app-secret
 ```
 
 | Variable | Description |
@@ -113,6 +114,8 @@ Gemini RAG uses `match_products_gemini` and `match_faqs_gemini`, with separate 1
 > **Note:** The `pgvector` extension must be enabled. The migrations handle this automatically.
 
 ### 4. Set up WhatsApp Webhook
+
+Set `WHATSAPP_APP_SECRET` to the Meta app secret in the server environment before accepting webhook POST events. Requests are rejected until their HMAC signature is verified.
 
 1. In your Meta Developer App, go to **WhatsApp > Configuration**
 2. Set the webhook URL to:
